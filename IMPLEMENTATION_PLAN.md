@@ -162,36 +162,37 @@ Use globally unique names where required:
 #### Objectives
 - Add user auth and protect upload routes.
 
-#### Tasks
-- [ ] Create B2C tenant in Azure portal.
-- [ ] Configure sign-up/sign-in user flow.
-- [ ] Register Flask app in B2C.
-- [ ] Collect client ID, tenant, secret, policy names.
-- [ ] Add MSAL integration to Flask (login/logout/callback).
-- [ ] Protect upload route for authenticated users only.
-- [ ] Add authenticated nav state in templates.
+#### Status: REVERTED - Module Ignored
+- All B2C authentication code has been removed from the codebase.
+- App has been rolled back to Module 5 state (anonymous usage).
+- Upload and search routes are now public (no authentication required).
+- This module is deprioritized and will not be implemented.
 
 #### Deliverables
-- Auth-enabled Flask app with session management.
+- None (module deferred indefinitely).
 
 ---
 
 ### Module 7: Cosmos DB Integration + Multi-user Isolation
 #### Objectives
-- Persist metadata with partitioning and user scoping.
+- Persist metadata with partitioning and optional user scoping.
 
 #### Tasks
 - [ ] Create Cosmos DB account (serverless).
-- [ ] Create database `imagedb` and container `metadata` with partition key `/user_id`.
+- [ ] Create database `imagedb` and container `metadata`.
 - [ ] Add Cosmos endpoint/key to `.env`.
-- [ ] Update document schema to include `user_id`.
-- [ ] On upload: persist metadata with authenticated `user_id`.
-- [ ] On search: enforce `user_id`-scoped filter.
-- [ ] Update AI Search schema and query logic for user isolation.
-- [ ] Validate one user cannot access another user's images.
+- [ ] Update document schema to include optional `user_id` field (for future multi-user scenarios).
+- [ ] On upload: persist metadata to Cosmos DB.
+- [ ] On search: implement basic query logic.
+- [ ] Update integration with current public upload/search (no authentication).
+- [ ] Optional: Add `user_id` filtering if B2C is re-enabled later.
+
+#### Status Note
+- Module is now independent of B2C (Module 6 has been removed).
+- Can be implemented with anonymous user tracking (session-based) if desired.
 
 #### Deliverables
-- Multi-user-safe data model and filtered search results.
+- Cosmos DB + Flask integration working for metadata persistence.
 
 ---
 
@@ -204,12 +205,18 @@ Use globally unique names where required:
 - [ ] Create storage account for Functions runtime.
 - [ ] Create Function App (Consumption plan, serverless).
 - [ ] Install Azure Functions Core Tools locally.
-- [ ] Create blob-triggered function.
-- [ ] Implement Vision API call within function.
-- [ ] Save metadata to Cosmos DB from function.
-- [ ] Index results in Azure AI Search.
+- [x] Create blob-triggered function.
+- [x] Implement Vision API call within function.
+- [x] Save metadata to Cosmos DB from function (if Module 7 exists).
+- [x] Index results in Azure AI Search.
 - [ ] Deploy function to Azure.
 - [ ] Test with direct blob upload (via CLI or script).
+
+#### Status Note
+- Module is independent of B2C (Module 6 removed).
+- Can integrate with public Flask app or standalone.
+- Local Azure Functions scaffold has been added in `module8/`.
+- Azure-side infrastructure and local execution/testing still need to be completed.
 
 #### Deliverables
 - Serverless image processing pipeline.
@@ -245,8 +252,21 @@ Each module in `azure-image-search-prompts.md` contains copy-paste prompts for A
 - **Module 8**: Prompts 8.1+ (Azure Functions, Blob Trigger)
 
 ## Next Action (Immediate)
-Start Phase 2, Module 5 (Deploy to Azure App Service):
-1. Create Linux App Service Plan (F1).
-2. Create Web App (Python 3.11, unique name).
-3. Build deployment zip excluding .env and cache files.
-4. Deploy via ZIP deployment and verify public URL works.
+**Module 6 (Azure AD B2C) has been reverted and removed from the codebase.**
+
+Proceed with one of the following:
+
+**Option A:** Complete Phase 2, Module 5 (Deploy to Azure App Service):
+1. Resolve the SCM/Kudu timeout issue via GitHub Actions or FTPS deployment.
+2. Deploy Flask app to public URL.
+3. Test upload + search flows in production.
+
+**Option B:** Continue with Phase 3 modules (Cosmos DB / Azure Functions):
+1. Start Module 7 (Cosmos DB) for metadata persistence.
+2. No authentication required; public upload/search flow.
+3. Optionally add Module 8 (Azure Functions automation).
+
+**Option C:** Re-enable B2C (if needed in future):
+1. Recover B2C code from git history (previous commits).
+2. Complete B2C tenant setup with proper admin role.
+3. Integrate with current codebase once portal access restored.

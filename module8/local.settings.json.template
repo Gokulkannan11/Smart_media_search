@@ -1,0 +1,19 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "STORAGE_CONNECTION_STRING": "<image-storage-connection-string>",
+    "STORAGE_ACCOUNT_NAME": "<image-storage-account-name>",
+    "STORAGE_CONTAINER_NAME": "images",
+    "VISION_ENDPOINT": "<vision-endpoint>",
+    "VISION_KEY": "<vision-key>",
+    "COSMOS_ENDPOINT": "<cosmos-endpoint>",
+    "COSMOS_KEY": "<cosmos-key>",
+    "COSMOS_DATABASE_NAME": "imagedb",
+    "COSMOS_CONTAINER_NAME": "metadata",
+    "SEARCH_ENDPOINT": "<search-endpoint>",
+    "SEARCH_KEY": "<search-key>",
+    "SEARCH_INDEX_NAME": "images-index"
+  }
+}

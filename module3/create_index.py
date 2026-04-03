@@ -36,6 +36,7 @@ def build_index(index_name: str) -> SearchIndex:
         ),
         SearchableField(name="caption", type=SearchFieldDataType.String),
         SimpleField(name="url", type=SearchFieldDataType.String),
+        SimpleField(name="user_id", type=SearchFieldDataType.String, filterable=True),
         SimpleField(
             name="uploaded_at",
             type=SearchFieldDataType.DateTimeOffset,
