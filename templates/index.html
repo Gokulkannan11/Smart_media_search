@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Image Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">Image Search</div>
+            <ul class="nav-links">
+                <li><a href="/">Upload</a></li>
+                <li><a href="/search">Search</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="upload-section">
+            <div class="upload-card">
+                <h1>Upload Image</h1>
+                <p>Upload an image to analyze and index it for search.</p>
+
+                <form id="uploadForm" class="upload-form">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="fileInput" accept="image/*" required>
+                        <label for="fileInput" class="file-label">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span id="fileName">Choose Image or Drag Here</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Upload & Analyze</button>
+                </form>
+
+                <div id="uploadStatus" class="status-message"></div>
+
+                <div id="resultsContainer" class="results-container" style="display:none;">
+                    <h2>Analysis Results</h2>
+                    <div class="result-item">
+                        <h3>File Name</h3>
+                        <p id="resultFilename"></p>
+                    </div>
+                    <div class="result-item">
+                        <h3>Caption</h3>
+                        <p id="resultCaption"></p>
+                    </div>
+                    <div class="result-item">
+                        <h3>Tags</h3>
+                        <div id="resultTags" class="tags"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileLabel = document.querySelector('.file-label');
+        const uploadForm = document.getElementById('uploadForm');
+        const statusDiv = document.getElementById('uploadStatus');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                document.getElementById('fileName').textContent = e.target.files[0].name;
+            }
+        });
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!fileInput.files.length) {
+                statusDiv.textContent = 'Please select a file.';
+                statusDiv.className = 'status-message error';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            statusDiv.textContent = 'Uploading...';
+            statusDiv.className = 'status-message loading';
+            resultsContainer.style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    statusDiv.textContent = 'Upload successful!';
+                    statusDiv.className = 'status-message success';
+                    document.getElementById('resultFilename').textContent = data.filename;
+                    document.getElementById('resultCaption').textContent = data.caption;
+                    document.getElementById('resultTags').innerHTML = data.tags
+                        .map(tag => `<span class="tag">${tag}</span>`)
+                        .join('');
+                    resultsContainer.style.display = 'block';
+                    uploadForm.reset();
+                    document.getElementById('fileName').textContent = 'Choose Image or Drag Here';
+                } else {
+                    statusDiv.textContent = data.error || 'Upload failed.';
+                    statusDiv.className = 'status-message error';
+                }
+            } catch (error) {
+                statusDiv.textContent = 'An error occurred: ' + error.message;
+                statusDiv.className = 'status-message error';
+            }
+        });
+
+        fileLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileLabel.classList.add('drag-over');
+        });
+
+        fileLabel.addEventListener('dragleave', () => {
+            fileLabel.classList.remove('drag-over');
+        });
+
+        fileLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileLabel.classList.remove('drag-over');
+            fileInput.files = e.dataTransfer.files;
+            if (fileInput.files.length > 0) {
+                document.getElementById('fileName').textContent = fileInput.files[0].name;
+            }
+        });
+    </script>
+</body>
+</html>

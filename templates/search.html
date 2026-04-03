@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Azure Image Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">Image Search</div>
+            <ul class="nav-links">
+                <li><a href="/">Upload</a></li>
+                <li><a href="/search">Search</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="search-section">
+            <div class="search-card">
+                <h1>Search Images</h1>
+                <form action="/search" method="GET" class="search-form">
+                    <input 
+                        type="text" 
+                        name="q" 
+                        placeholder="Search by tags, captions..." 
+                        value="{{ query }}"
+                        class="search-input"
+                        required
+                    >
+                    <button type="submit" class="btn-primary">Search</button>
+                </form>
+            </div>
+
+            {% if error %}
+            <div class="status-message error">{{ error }}</div>
+            {% endif %}
+
+            {% if results %}
+            <div class="results">
+                <p class="result-count">Found {{ results|length }} result(s) for "{{ query }}"</p>
+                <div class="grid">
+                    {% for result in results %}
+                    <div class="card">
+                        <div class="card-image">
+                            <img src="{{ result.url }}" alt="{{ result.filename }}" loading="lazy">
+                        </div>
+                        <div class="card-content">
+                            <h3>{{ result.filename }}</h3>
+                            <p class="caption">{{ result.caption }}</p>
+                            <div class="tags">
+                                {% for tag in result.tags %}
+                                <span class="tag">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% elif query %}
+            <div class="status-message info">No results found for "{{ query }}". Try a different search term.</div>
+            {% else %}
+            <div class="status-message info">Enter a search term to get started.</div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Azure Image Search. All rights reserved.</p>
+    </footer>
+</body>
+</html>

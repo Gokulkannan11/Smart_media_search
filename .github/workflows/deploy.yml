@@ -1,0 +1,39 @@
+name: Deploy Flask App to Azure
+
+on:
+  push:
+    branches: [ main ] 
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+    
+    - name: Create ZIP deploy package
+      run: |
+        zip -r deploy.zip app.py requirements.txt startup.txt templates/ static/ module1/ module2/ module3/ module4/ -x ".env" "*.git*" "__pycache__/*" ".venv/*" "*.pyc"
+        ls -lh deploy.zip
+    
+    - name: Deploy to Azure Web App
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: 'imgsearch-webapp-001'
+        package: 'deploy.zip'
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        
+    - name: Run POST deployment script
+      run: |
+        echo "Deployment complete"
