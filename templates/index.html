@@ -3,66 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Azure Image Search</title>
+    <title>Upload - The Digital Curator</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <nav class="navbar">
-        <div class="container">
-            <div class="logo">Image Search</div>
+        <div class="nav-left">
+            <div class="logo">The Digital Curator</div>
             <ul class="nav-links">
-                <li><a href="/">Upload</a></li>
                 <li><a href="/search">Search</a></li>
+                <li class="active"><a href="/">Upload</a></li>
             </ul>
+        </div>
+        <div class="nav-right">
+            <div class="user-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
         </div>
     </nav>
 
-    <main class="container">
-        <section class="upload-section">
-            <div class="upload-card">
-                <h1>Upload Image</h1>
-                <p>Upload an image to analyze and index it for search.</p>
-
-                <form id="uploadForm" class="upload-form">
-                    <div class="file-input-wrapper">
-                        <input type="file" id="fileInput" accept="image/*" required>
-                        <label for="fileInput" class="file-label">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
-                            </svg>
-                            <span id="fileName">Choose Image or Drag Here</span>
-                        </label>
+    <main>
+        <div class="upload-wrapper">
+            <form id="uploadForm">
+                <input type="file" id="fileInput" accept="image/*" required>
+                <label for="fileInput" class="upload-dropzone" id="fileLabel">
+                    <div class="upload-icon-wrapper">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
                     </div>
+                    <div class="upload-title" id="fileName">Drop your masterpiece here</div>
+                    <div class="upload-subtitle">Support for RAW, JPG, and PNG up to 50MB</div>
+                    <button type="submit" class="btn-upload">
+                        Upload & Analyze 
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.95 7.15c.05-.2.05-.4 0-.6l-.8-3.2c-.1-.4-.4-.7-.8-.8l-3.2-.8c-.2-.05-.4-.05-.6 0-.2.05-.4.15-.5.35l-9.6 9.6-3.8-1.5L0 12l2.3 8.3L12 24l1.8-3.7 1.5 3.8 9.6-9.6c.2-.1.3-.3.35-.5l-.3-.9z"/><path d="m11.8 17.8-5.3 5.3M8.8 14.8M19.2 1.8l-1.3 2.1"/></svg>
+                    </button>
+                </label>
+            </form>
 
-                    <button type="submit" class="btn-primary">Upload & Analyze</button>
-                </form>
+            <div id="uploadStatus" class="status-message" style="display:none;"></div>
 
-                <div id="uploadStatus" class="status-message"></div>
-
-                <div id="resultsContainer" class="results-container" style="display:none;">
-                    <h2>Analysis Results</h2>
-                    <div class="result-item">
-                        <h3>File Name</h3>
-                        <p id="resultFilename"></p>
-                    </div>
-                    <div class="result-item">
-                        <h3>Caption</h3>
-                        <p id="resultCaption"></p>
-                    </div>
-                    <div class="result-item">
-                        <h3>Tags</h3>
-                        <div id="resultTags" class="tags"></div>
-                    </div>
+            <div id="resultsContainer" class="results-container" style="display:none;">
+                <h2>Analysis Results</h2>
+                <div class="result-item">
+                    <h3>File Name</h3>
+                    <p id="resultFilename"></p>
+                </div>
+                <div class="result-item">
+                    <h3>Caption</h3>
+                    <p id="resultCaption"></p>
+                </div>
+                <div class="result-item">
+                    <h3>Tags</h3>
+                    <div id="resultTags" class="tags"></div>
                 </div>
             </div>
-        </section>
+        </div>
     </main>
+
+    <footer class="footer">
+        <div class="footer-left">
+            <span>&copy; 2026HE DIGITAL CURATOR</span>
+            <span class="dot"></span>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Licensing</a>
+        </div>
+        <div class="footer-right">
+            <div class="footer-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="footer-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+        </div>
+    </footer>
 
     <script>
         const fileInput = document.getElementById('fileInput');
-        const fileLabel = document.querySelector('.file-label');
+        const fileLabel = document.getElementById('fileLabel');
         const uploadForm = document.getElementById('uploadForm');
         const statusDiv = document.getElementById('uploadStatus');
         const resultsContainer = document.getElementById('resultsContainer');
@@ -76,6 +99,7 @@
         uploadForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!fileInput.files.length) {
+                statusDiv.style.display = 'block';
                 statusDiv.textContent = 'Please select a file.';
                 statusDiv.className = 'status-message error';
                 return;
@@ -84,6 +108,7 @@
             const formData = new FormData();
             formData.append('file', fileInput.files[0]);
 
+            statusDiv.style.display = 'block';
             statusDiv.textContent = 'Uploading...';
             statusDiv.className = 'status-message loading';
             resultsContainer.style.display = 'none';

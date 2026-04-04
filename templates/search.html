@@ -3,73 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search Results - Azure Image Search</title>
+    <title>Search - The Digital Curator</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <nav class="navbar">
-        <div class="container">
-            <div class="logo">Image Search</div>
+        <div class="nav-left">
+            <div class="logo">The Digital Curator</div>
             <ul class="nav-links">
+                <li class="active"><a href="/search">Search</a></li>
                 <li><a href="/">Upload</a></li>
-                <li><a href="/search">Search</a></li>
             </ul>
+        </div>
+        <div class="nav-right">
+            <div class="user-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </div>
         </div>
     </nav>
 
-    <main class="container">
-        <section class="search-section">
-            <div class="search-card">
-                <h1>Search Images</h1>
-                <form action="/search" method="GET" class="search-form">
+    <main>
+        <div class="hero-section">
+            <div class="tagline">VISUAL DISCOVERY</div>
+            <h1 class="hero-title">
+                Discover the <span class="highlight">extraordinary</span> in every pixel.
+            </h1>
+            
+            <form action="/search" method="GET">
+                <div class="search-bar-container">
+                    <div class="search-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
                     <input 
                         type="text" 
                         name="q" 
-                        placeholder="Search by tags, captions..." 
-                        value="{{ query }}"
+                        placeholder="Search for textures, architecture, or abstract forms..." 
+                        value="{{ query|default('') }}"
                         class="search-input"
                         required
                     >
-                    <button type="submit" class="btn-primary">Search</button>
-                </form>
+                    <button type="submit" class="search-btn">Search</button>
+                </div>
+            </form>
+
+            <div class="suggestions">
+                <span>Try:</span>
+                <button type="button" class="suggestion-pill" onclick="document.querySelector('.search-input').value='Minimalist Interiors'; document.forms[0].submit();">Minimalist Interiors</button>
+                <button type="button" class="suggestion-pill" onclick="document.querySelector('.search-input').value='Macro Nature'; document.forms[0].submit();">Macro Nature</button>
+                <button type="button" class="suggestion-pill" onclick="document.querySelector('.search-input').value='Cyberpunk Cityscapes'; document.forms[0].submit();">Cyberpunk Cityscapes</button>
+                <button type="button" class="suggestion-pill" onclick="document.querySelector('.search-input').value='Brutalist Architecture'; document.forms[0].submit();">Brutalist Architecture</button>
             </div>
+        </div>
 
-            {% if error %}
-            <div class="status-message error">{{ error }}</div>
-            {% endif %}
+        {% if error %}
+        <div class="status-message error">{{ error }}</div>
+        {% endif %}
 
-            {% if results %}
-            <div class="results">
-                <p class="result-count">Found {{ results|length }} result(s) for "{{ query }}"</p>
-                <div class="grid">
-                    {% for result in results %}
-                    <div class="card">
-                        <div class="card-image">
-                            <img src="{{ url_for('serve_image', filename=result.url.split('/')[-1]) }}" alt="{{ result.filename }}" loading="lazy">
-                        </div>
-                        <div class="card-content">
-                            <h3>{{ result.filename }}</h3>
-                            <p class="caption">{{ result.caption }}</p>
-                            <div class="tags">
-                                {% for tag in result.tags %}
-                                <span class="tag">{{ tag }}</span>
-                                {% endfor %}
-                            </div>
+        {% if results %}
+        <div class="results">
+            <p class="result-count" style="margin-top: 2rem; color: var(--text-gray); font-weight: 500;">Found {{ results|length }} result(s) for "{{ query }}"</p>
+            <div class="grid">
+                {% for result in results %}
+                <div class="card">
+                    <div class="card-image">
+                        <img src="{{ url_for('serve_image', filename=result.url.split('/')[-1]) }}" alt="{{ result.filename }}" loading="lazy">
+                    </div>
+                    <div class="card-content">
+                        <h3 style="color: var(--text-dark); margin-bottom: 0.5rem; font-size: 1.1rem; word-break: break-word;">{{ result.filename }}</h3>
+                        <p style="color: var(--text-gray); font-size: 0.95rem; margin-bottom: 1rem; line-height: 1.4;">{{ result.caption }}</p>
+                        <div class="tags">
+                            {% for tag in result.tags %}
+                            <span class="tag">{{ tag }}</span>
+                            {% endfor %}
                         </div>
                     </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}
             </div>
-            {% elif query %}
-            <div class="status-message info">No results found for "{{ query }}". Try a different search term.</div>
-            {% else %}
-            <div class="status-message info">Enter a search term to get started.</div>
-            {% endif %}
-        </section>
+        </div>
+        {% elif query %}
+        <div class="status-message info">No results found for "{{ query }}". Try a different search term.</div>
+        {% endif %}
     </main>
 
     <footer class="footer">
-        <p>&copy; 2026 Azure Image Search. All rights reserved.</p>
+        <div class="footer-left">
+            <span>&copy; 2026 THE DIGITAL CURATOR</span>
+            <span class="dot"></span>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Licensing</a>
+        </div>
+        <div class="footer-right">
+            <div class="footer-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="footer-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+        </div>
     </footer>
 </body>
 </html>

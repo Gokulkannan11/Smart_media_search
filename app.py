@@ -9,7 +9,7 @@ import requests
 from azure.core.credentials import AzureKeyCredential
 from azure.core.exceptions import AzureError
 from azure.search.documents import SearchClient
-from azure.storage.blob import BlobServiceClient, ContentSettings
+from azure.storage.blob import BlobSasPermissions, BlobServiceClient, ContentSettings, generate_blob_sas
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 
@@ -27,26 +27,23 @@ SEARCH_KEY = os.getenv("AZURE_SEARCH_ADMIN_KEY")
 SEARCH_INDEX = os.getenv("AZURE_SEARCH_INDEX_NAME", "images-index")
 
 
-def analyze_image_bytes(image_bytes: bytes) -> dict[str, Any]:
-    """Call Azure AI Vision with uploaded image bytes to avoid URL access issues."""
+def analyze_image_url(image_url: str) -> dict[str, Any]:
+    """Call Azure AI Vision to analyze an image URL."""
     url = f"{VISION_ENDPOINT}/vision/v3.2/analyze"
     params = {"visualFeatures": "Tags,Description", "language": "en"}
     response = requests.post(
         url,
         params=params,
-        headers={"Ocp-Apim-Subscription-Key": VISION_KEY, "Content-Type": "application/octet-stream"},
-        data=image_bytes,
+        headers={"Ocp-Apim-Subscription-Key": VISION_KEY, "Content-Type": "application/json"},
+        json={"url": image_url},
         timeout=60,
     )
-
-    if response.status_code >= 400:
-        raise RuntimeError(f"Vision API error {response.status_code}: {response.text}")
-
+    response.raise_for_status()
     return response.json()
 
 
-def upload_blob(file_content: bytes, filename: str) -> str:
-    """Upload to blob and return the blob URL."""
+def upload_blob(file_content: bytes, filename: str) -> tuple[str, str]:
+    """Upload to blob and return public URL + temporary SAS URL for Vision API."""
     blob_service_client = BlobServiceClient.from_connection_string(BLOB_CONNECTION_STRING)
     blob_client = blob_service_client.get_blob_client(container=CONTAINER_NAME, blob=filename)
     blob_client.upload_blob(
@@ -54,7 +51,20 @@ def upload_blob(file_content: bytes, filename: str) -> str:
         overwrite=True,
         content_settings=ContentSettings(content_type="image/jpeg"),
     )
-    return blob_client.url
+
+    account_name = blob_client.account_name
+    account_key = os.getenv("AZURE_STORAGE_ACCOUNT_KEY")
+    sas_token = generate_blob_sas(
+        account_name=account_name,
+        container_name=CONTAINER_NAME,
+        blob_name=filename,
+        account_key=account_key,
+        permission=BlobSasPermissions(read=True),
+        expiry=dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1),
+    )
+
+    sas_url = f"{blob_client.url}?{sas_token}"
+    return blob_client.url, sas_url
 
 
 def index_document(doc: dict[str, Any]) -> bool:
@@ -101,8 +111,8 @@ def upload():
 
         file_content = file.read()
         filename = f"{uuid.uuid4().hex}_{file.filename}"
-        blob_url = upload_blob(file_content, filename)
-        vision_result = analyze_image_bytes(file_content)
+        blob_url, sas_url = upload_blob(file_content, filename)
+        vision_result = analyze_image_url(sas_url)
 
         tags = [tag["name"] for tag in vision_result.get("tags", [])]
         captions = vision_result.get("description", {}).get("captions", [])
@@ -153,17 +163,15 @@ def search():
 
 
 @app.route("/image/<path:filename>", methods=["GET"])
-def serve_image(filename):
-    """Serve images from blob storage with CORS headers."""
+def serve_image(filename: str):
+    """Proxy image bytes from blob storage to avoid browser cross-origin issues."""
     try:
         blob_service_client = BlobServiceClient.from_connection_string(BLOB_CONNECTION_STRING)
         blob_client = blob_service_client.get_blob_client(container=CONTAINER_NAME, blob=filename)
-        image_data = blob_client.download_blob().readall()
-        
-        response = app.make_response(image_data)
-        response.headers["Content-Type"] = "image/jpeg"
-        response.headers["Access-Control-Allow-Origin"] = "*"
-        response.headers["Cache-Control"] = "max-age=31536000, public"
+        blob_data = blob_client.download_blob().readall()
+
+        response = app.response_class(blob_data, mimetype="image/jpeg")
+        response.headers["Cache-Control"] = "public, max-age=31536000"
         return response
     except Exception as error:
         return jsonify({"error": f"Image not found: {str(error)}"}), 404
