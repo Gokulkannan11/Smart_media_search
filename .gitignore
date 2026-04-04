@@ -8,3 +8,5 @@ env/
 .mypy_cache/
 .ruff_cache/
 *.zip
+.python_packages/
+webapp-logs/

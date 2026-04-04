@@ -120,7 +120,16 @@ def index_in_search(document: dict[str, Any]) -> None:
         index_name=search_index_name,
         credential=AzureKeyCredential(search_key),
     )
-    search_client.upload_documents([document])
+    try:
+        search_client.upload_documents([document])
+    except Exception as error:
+        # Backward compatibility: older index schema may not have user_id.
+        if "user_id" in str(error):
+            fallback_doc = {k: v for k, v in document.items() if k != "user_id"}
+            search_client.upload_documents([fallback_doc])
+            logger.info("Indexed document without user_id due to older index schema")
+            return
+        raise
 
 
 @app.blob_trigger(arg_name="blob", path="images/{name}", connection="STORAGE_CONNECTION_STRING")

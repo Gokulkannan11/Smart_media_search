@@ -45,7 +45,7 @@
                     {% for result in results %}
                     <div class="card">
                         <div class="card-image">
-                            <img src="{{ result.url }}" alt="{{ result.filename }}" loading="lazy">
+                            <img src="{{ url_for('serve_image', filename=result.url.split('/')[-1]) }}" alt="{{ result.filename }}" loading="lazy">
                         </div>
                         <div class="card-content">
                             <h3>{{ result.filename }}</h3>

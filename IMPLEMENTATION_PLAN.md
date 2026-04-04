@@ -202,21 +202,30 @@ Use globally unique names where required:
 - Process images uploaded directly to Blob Storage.
 
 #### Tasks
-- [ ] Create storage account for Functions runtime.
-- [ ] Create Function App (Consumption plan, serverless).
-- [ ] Install Azure Functions Core Tools locally.
+- [x] Create storage account for Functions runtime.
+- [x] Create Function App (Consumption plan, serverless).
+- [x] Install Azure Functions Core Tools locally.
 - [x] Create blob-triggered function.
 - [x] Implement Vision API call within function.
 - [x] Save metadata to Cosmos DB from function (if Module 7 exists).
 - [x] Index results in Azure AI Search.
-- [ ] Deploy function to Azure.
-- [ ] Test with direct blob upload (via CLI or script).
+- [x] Deploy function to Azure.
+- [x] Test with direct blob upload (via CLI or script).
 
 #### Status Note
 - Module is independent of B2C (Module 6 removed).
 - Can integrate with public Flask app or standalone.
 - Local Azure Functions scaffold has been added in `module8/`.
-- Azure-side infrastructure and local execution/testing still need to be completed.
+- Azure-side infrastructure is provisioned and function code is published.
+- A direct blob upload test was executed to trigger the function.
+- Function log streaming endpoint returned 404 in this environment, so trigger verification is currently based on successful deploy + trigger sync + test upload.
+- Helper scripts added for local settings initialization and Function App publishing.
+- Region policy blocked Central India for new resources, so Module 8 resources were provisioned in Southeast Asia.
+
+#### Provisioned Resources (Module 8)
+- Function Resource Group: `image-search-func-rg`
+- Function Runtime Storage: `imgfunc26040402`
+- Function App: `imgsearchfunc26040401`
 
 #### Deliverables
 - Serverless image processing pipeline.
